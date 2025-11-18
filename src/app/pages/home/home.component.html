@@ -1,0 +1,579 @@
+<div class="container-fluid vh-100 d-flex flex-column market-pos">
+  <!-- Header -->
+  <header class="pos-header bg-primary text-white p-3">
+    <div class="row align-items-center">
+      <div class="col-md-4">
+        <h1 class="h4 mb-1">
+          <i class="fas fa-cash-register me-2"></i>
+          {{ title }}
+        </h1>
+        <small class="text-light">{{ currentDateTime }}</small>
+      </div>
+      <div class="col-md-4 text-center">
+        <div class="cashier-info">
+          <i class="fas fa-user me-2"></i>
+          <span class="fw-bold">{{ cashierName }}</span>
+        </div>
+      </div>
+      <div class="col-md-4 text-end">
+        <button class="btn btn-light me-2" (click)="openCustomerModal()">
+          <i class="fas fa-user me-2"></i>
+          <span *ngIf="customer.name; else noCustomer">
+            {{ customer.name }}
+          </span>
+          <ng-template #noCustomer>Müşteri</ng-template>
+        </button>
+        <button class="btn btn-warning" (click)="clearCart()">
+          <i class="fas fa-trash me-2"></i>
+          Temizle
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="row flex-grow-1 g-3 m-0">
+    <!-- Left Panel - Products -->
+    <div class="col-md-8 d-flex flex-column">
+      <!-- Search and Barcode -->
+      <div class="card">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Barkod Tarama</label>
+              <div class="input-group">
+                <input 
+                  type="text" 
+                  class="form-control form-control-lg" 
+                  placeholder="Barkod numarasını girin..."
+                  [(ngModel)]="barcodeInput"
+                  (keyup.enter)="onBarcodeScan()"
+                  #barcodeInputField>
+                <button class="btn btn-primary btn-lg" (click)="onBarcodeScan(); barcodeInputField.focus()">
+                  <i class="fas fa-barcode me-2"></i>Tara
+                </button>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Ürün Arama</label>
+              <div class="input-group">
+                <input 
+                  type="text" 
+                  class="form-control form-control-lg" 
+                  placeholder="Ürün adı veya marka ara..."
+                  [(ngModel)]="searchTerm"
+                  (input)="onSearch()">
+                <button class="btn btn-outline-secondary btn-lg">
+                  <i class="fas fa-search"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Search Results -->
+          <div *ngIf="searchResults.length > 0" class="mt-3">
+            <h6 class="fw-bold mb-2">Arama Sonuçları ({{ searchResults.length }})</h6>
+            <div class="search-results border rounded">
+              <div *ngFor="let product of searchResults" 
+                   class="search-result-item p-3 border-bottom"
+                   (click)="addToCartFromSearch(product)">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong class="fs-6">{{ product.name }}</strong>
+                    <div class="text-muted">
+                      <span class="me-2">{{ product.brand }}</span>
+                      <span class="me-2">•</span>
+                      <span>Stok: {{ product.stock }} {{ product.unit || 'adet' }}</span>
+                    </div>
+                  </div>
+                  <div class="text-end">
+                    <div class="fw-bold text-primary fs-6">{{ product.price | currency:'TRY':'symbol' }}</div>
+                    <small class="text-muted">KDV %{{ product.taxRate * 100 }}</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div class="card mt-3">
+        <div class="card-body">
+          <h6 class="card-title fw-bold mb-3">Kategoriler</h6>
+          <div class="categories-scroll">
+            <div class="d-flex flex-wrap gap-2">
+              <button 
+                *ngFor="let category of categories" 
+                class="btn btn-outline-primary category-btn fs-6"
+                [class.active]="activeCategory === category"
+                (click)="filterByCategory(category)">
+                <span class="me-2">{{ getCategoryIcon(category) }}</span>
+                {{ getCategoryName(category) }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="card mt-3 flex-grow-1">
+        <div class="card-body">
+          <h6 class="card-title fw-bold mb-3">
+            {{ activeCategory === 'all' ? 'Tüm Ürünler' : getCategoryName(activeCategory) }} 
+            ({{ filteredProducts.length }} ürün)
+          </h6>
+          <div class="row g-3 products-grid">
+            <div *ngFor="let product of filteredProducts" class="col-xl-3 col-lg-4 col-md-6">
+              <div class="product-card card h-100" (click)="addProductToCart(product)"
+                   [class.out-of-stock]="product.stock <= 0">
+                <div class="card-body text-center position-relative">
+                  <!-- Stock Status -->
+                  <div *ngIf="product.stock <= 0" class="out-of-stock-overlay">
+                    <span class="badge bg-danger fs-6">STOKTA YOK</span>
+                  </div>
+                  <div *ngIf="product.stock > 0 && product.stock <= product.minStockLevel" 
+                       class="low-stock-indicator">
+                    <span class="badge bg-warning fs-6">AZ STOK</span>
+                  </div>
+                  
+                  <!-- Product Icon -->
+                  <div class="product-icon mb-3">
+                    {{ getProductIcon(product) }}
+                  </div>
+                  
+                  <h6 class="card-title product-name fw-bold">{{ product.name }}</h6>
+                  
+                  <div class="product-details text-muted mb-2">
+                    <div class="fw-bold">{{ product.brand }}</div>
+                    <div>{{ product.unit || 'adet' }}</div>
+                  </div>
+                  
+                  <p class="card-text text-primary fw-bold mb-2 fs-5">
+                    {{ product.price | currency:'TRY':'symbol' }}
+                  </p>
+                  
+                  <div class="text-muted">
+                    KDV %{{ product.taxRate * 100 }} • 
+                    <span [class.text-success]="product.stock > 0" 
+                          [class.text-danger]="product.stock <= 0"
+                          class="fw-bold">
+                      Stok: {{ product.stock }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel - Cart -->
+    <div class="col-md-4 d-flex flex-column">
+      <div class="card cart-panel flex-grow-1">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center py-3">
+          <h5 class="mb-0 fw-bold">
+            <i class="fas fa-shopping-cart me-2"></i>
+            SEPET
+          </h5>
+          <span class="badge bg-light text-dark fs-6">{{ cartItems.length }} ürün</span>
+        </div>
+        
+        <div class="card-body p-0 d-flex flex-column">
+          <!-- Empty Cart -->
+          <div *ngIf="cartItems.length === 0" class="text-center p-5 text-muted flex-grow-1 d-flex flex-column justify-content-center">
+            <i class="fas fa-shopping-cart fa-4x mb-3 opacity-25"></i>
+            <p class="fs-5 mb-2">Sepetiniz boş</p>
+            <small class="text-muted">Barkod tarayıcıyı kullanın veya ürünlere tıklayın</small>
+          </div>
+
+          <!-- Cart Items -->
+          <div *ngIf="cartItems.length > 0" class="cart-items-container">
+            <div class="cart-items-scroll">
+              <div *ngFor="let item of cartItems" class="cart-item p-3 border-bottom">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="flex-grow-1 me-3">
+                    <h6 class="mb-2 fw-bold">{{ item.product.name }}</h6>
+                    <div class="text-muted mb-2">
+                      <span>{{ item.product.brand }}</span>
+                      <span class="mx-1">•</span>
+                      <span>KDV %{{ item.product.taxRate * 100 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                      <span class="text-primary fw-bold fs-5">
+                        {{ item.total | currency:'TRY':'symbol' }}
+                      </span>
+                      <small class="text-muted">
+                        {{ item.product.price | currency:'TRY':'symbol' }} x {{ item.quantity }}
+                      </small>
+                    </div>
+                    <div *ngIf="item.discount && item.discount > 0" class="text-success fw-bold mt-1">
+                      <i class="fas fa-tag me-1"></i>
+                      İndirim: -{{ item.discount | currency:'TRY':'symbol' }}
+                    </div>
+                  </div>
+                  <div class="quantity-controls">
+                    <div class="btn-group btn-group-lg mb-2">
+                      <button class="btn btn-outline-secondary" (click)="decreaseQuantity(item)">
+                        <i class="fas fa-minus"></i>
+                      </button>
+                      <span class="btn btn-light disabled px-3 fw-bold">{{ item.quantity }}</span>
+                      <button class="btn btn-outline-secondary" (click)="increaseQuantity(item)">
+                        <i class="fas fa-plus"></i>
+                      </button>
+                    </div>
+                    <button class="btn btn-outline-danger w-100" 
+                            (click)="removeFromCart(item.product.id)">
+                      <i class="fas fa-trash me-1"></i> Sil
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cart Summary -->
+        <div *ngIf="cartItems.length > 0" class="card-footer">
+          <div class="cart-summary">
+            <!-- Customer Info -->
+            <div *ngIf="customer.name" class="customer-info mb-3 p-3 bg-light rounded">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-muted d-block">Müşteri</small>
+                  <strong class="fs-6">{{ customer.name }}</strong>
+                  <div class="text-muted">
+                    <span>{{ customer.phone }}</span>
+                    <span *ngIf="customer.points > 0" class="ms-2">
+                      • {{ customer.points }} puan
+                    </span>
+                  </div>
+                </div>
+                <button class="btn btn-outline-primary" (click)="openCustomerModal()">
+                  <i class="fas fa-edit"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Summary Table -->
+            <div class="summary-table mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted fs-6">Ara Toplam:</span>
+                <span class="fs-6">{{ cartService.getTotal() | currency:'TRY':'symbol' }}</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted fs-6">Toplam KDV:</span>
+                <span class="fs-6">{{ cartService.getTax() | currency:'TRY':'symbol' }}</span>
+              </div>
+              <div *ngIf="cartService.getDiscountTotal() > 0" 
+                   class="d-flex justify-content-between align-items-center mb-2 text-success">
+                <span class="fs-6">
+                  <i class="fas fa-tag me-1"></i>
+                  Toplam İndirim:
+                </span>
+                <span class="fs-6">-{{ cartService.getDiscountTotal() | currency:'TRY':'symbol' }}</span>
+              </div>
+              <hr>
+              <div class="d-flex justify-content-between align-items-center">
+                <strong class="fs-4">GENEL TOPLAM:</strong>
+                <strong class="fs-4 text-success">{{ cartService.getGrandTotal() | currency:'TRY':'symbol' }}</strong>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2 mb-3">
+              <button class="btn btn-warning btn-lg py-3" (click)="openDiscountModal()">
+                <i class="fas fa-tag me-2"></i> İndirim Uygula
+              </button>
+              
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary flex-fill py-3" (click)="openPaymentModal()">
+                  <i class="fas fa-credit-card me-2"></i> Ödemeye Geç
+                </button>
+                <button class="btn btn-outline-primary py-3" (click)="openSplitPaymentModal()" 
+                        style="min-width: 60px;" title="Parçalı Ödeme">
+                  <i class="fas fa-cut"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Modal -->
+  <div *ngIf="showCustomerModal" class="modal show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="fas fa-user me-2"></i>
+            Müşteri Bilgileri
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeCustomerModal()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-bold">Müşteri Adı *</label>
+              <input type="text" class="form-control form-control-lg" [(ngModel)]="customer.name" placeholder="Müşteri adını girin">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold">Telefon</label>
+              <input type="tel" class="form-control form-control-lg" [(ngModel)]="customer.phone" placeholder="5XX XXX XX XX">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold">E-posta</label>
+              <input type="email" class="form-control form-control-lg" [(ngModel)]="customer.email" placeholder="email@example.com">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold">Puanlar</label>
+              <input type="number" class="form-control form-control-lg" [(ngModel)]="customer.points" min="0">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-lg" (click)="closeCustomerModal()">İptal</button>
+          <button type="button" class="btn btn-primary btn-lg" (click)="saveCustomer()" [disabled]="!customer.name">
+            Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discount Modal -->
+  <div *ngIf="showDiscountModal" class="modal show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-warning text-dark">
+          <h5 class="modal-title fw-bold">
+            <i class="fas fa-tag me-2"></i>
+            İndirim Uygula
+          </h5>
+          <button type="button" class="btn-close" (click)="closeDiscountModal()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-bold">İndirim Türü</label>
+              <select class="form-select form-select-lg" [(ngModel)]="discountType">
+                <option value="percentage">Yüzde (%)</option>
+                <option value="fixed">Sabit Tutar (₺)</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold">İndirim Değeri</label>
+              <input type="number" class="form-control form-control-lg" [(ngModel)]="discountValue" 
+                     [min]="0" 
+                     [max]="discountType === 'percentage' ? 100 : cartService.getGrandTotal()"
+                     step="0.01">
+            </div>
+          </div>
+          
+          <div class="alert alert-info mt-4">
+            <h6 class="alert-heading fw-bold">İndirim Özeti</h6>
+            <div class="fs-6">
+              <div>Mevcut Toplam: <strong>{{ cartService.getGrandTotal() | currency:'TRY':'symbol' }}</strong></div>
+              <div>
+                Uygulanacak İndirim: 
+                <strong>
+                  <span *ngIf="discountType === 'percentage'">{{ discountValue }}%</span>
+                  <span *ngIf="discountType === 'fixed'">{{ discountValue | currency:'TRY':'symbol' }}</span>
+                </strong>
+              </div>
+              <div *ngIf="discountValue > 0" class="mt-2">
+                Yeni Toplam: 
+                <strong class="text-success fs-5">
+                  {{
+                    discountType === 'percentage' 
+                      ? (cartService.getGrandTotal() * (1 - discountValue/100)) 
+                      : (cartService.getGrandTotal() - discountValue)
+                    | currency:'TRY':'symbol'
+                  }}
+                </strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-lg" (click)="closeDiscountModal()">İptal</button>
+          <button type="button" class="btn btn-primary btn-lg" (click)="applyDiscount()" 
+                  [disabled]="discountValue <= 0">
+            İndirimi Uygula
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div *ngIf="showPaymentModal" class="modal show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="fas fa-credit-card me-2"></i>
+            Ödeme Yöntemi Seçin
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closePaymentModal()"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Payment Summary -->
+          <div class="payment-summary mb-5 p-4 bg-light rounded">
+            <h6 class="text-center mb-3 fw-bold">ÖDEME ÖZETİ</h6>
+            <div class="row text-center">
+              <div class="col-4 border-end">
+                <small class="text-muted d-block">Ara Toplam</small>
+                <strong class="fs-4">{{ cartService.getTotal() | currency:'TRY':'symbol' }}</strong>
+              </div>
+              <div class="col-4 border-end">
+                <small class="text-muted d-block">Toplam KDV</small>
+                <strong class="fs-4">{{ cartService.getTax() | currency:'TRY':'symbol' }}</strong>
+              </div>
+              <div class="col-4">
+                <small class="text-muted d-block">Genel Toplam</small>
+                <strong class="text-success fs-1">{{ cartService.getGrandTotal() | currency:'TRY':'symbol' }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Methods -->
+          <h6 class="text-muted mb-4 fw-bold fs-5">Ödeme Yöntemini Seçin</h6>
+          <div class="payment-methods">
+            <div class="row g-4">
+              <div *ngFor="let method of paymentMethods" class="col-xl-3 col-lg-4 col-md-6">
+                <button class="btn btn-outline-primary w-100 h-100 payment-method-btn p-4"
+                        (click)="processSinglePayment(method.value)">
+                  <div class="py-3">
+                    <div class="display-1 mb-3">{{ method.icon }}</div>
+                    <div class="fw-bold fs-5">{{ method.label }}</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-5">
+            <button class="btn btn-warning btn-lg py-3 px-5" (click)="openSplitPaymentModal()">
+              <i class="fas fa-cut me-2"></i> Parçalı Ödeme Yap
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Split Payment Modal -->
+  <div *ngIf="showSplitPaymentModal" class="modal show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-info text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="fas fa-cut me-2"></i>
+            Parçalı Ödeme
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeSplitPaymentModal()"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Remaining Amount -->
+          <div class="remaining-amount text-center mb-4 p-4 rounded" 
+               [class.bg-success]="remainingAmount <= 0"
+               [class.bg-warning]="remainingAmount > 0">
+            <h6 class="mb-2">KALAN TUTAR</h6>
+            <h2 [class.text-white]="remainingAmount <= 0" class="mb-0">
+              {{ remainingAmount | currency:'TRY':'symbol' }}
+            </h2>
+            <small [class.text-light]="remainingAmount <= 0">
+              Toplam: {{ cartService.getGrandTotal() | currency:'TRY':'symbol' }}
+            </small>
+          </div>
+
+          <!-- Add Payment Form -->
+          <div class="add-payment-form mb-4 p-4 border rounded">
+            <h6 class="mb-3 fw-bold">Yeni Ödeme Ekle</h6>
+            <div class="row g-3 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label fw-bold">Ödeme Yöntemi</label>
+                <select class="form-select form-select-lg" [(ngModel)]="currentPayment.method">
+                  <option *ngFor="let method of paymentMethods" [value]="method.value">
+                    {{ method.icon }} {{ method.label }}
+                  </option>
+                </select>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label fw-bold">Tutar (Maks: {{ remainingAmount | currency:'TRY':'symbol' }})</label>
+                <input type="number" class="form-control form-control-lg" 
+                       [(ngModel)]="currentPayment.amount"
+                       [max]="remainingAmount"
+                       [min]="0"
+                       step="0.01"
+                       placeholder="0.00">
+              </div>
+              <div class="col-md-2">
+                <button class="btn btn-primary btn-lg w-100 h-100" (click)="addSplitPayment()"
+                        [disabled]="currentPayment.amount <= 0 || currentPayment.amount > remainingAmount">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payments List -->
+          <div class="payments-list">
+            <h6 class="mb-3 fw-bold">Yapılan Ödemeler ({{ splitPayments.length }})</h6>
+            <div *ngIf="splitPayments.length === 0" class="text-center p-4 text-muted border rounded">
+              <i class="fas fa-receipt fa-2x mb-2 opacity-25"></i>
+              <p class="mb-0">Henüz ödeme yapılmadı</p>
+            </div>
+            
+            <div *ngFor="let payment of splitPayments; let i = index" 
+                 class="payment-item p-3 border rounded mb-2">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                  <span class="fs-4 me-3">{{ getPaymentMethodInfo(payment.method).icon }}</span>
+                  <div>
+                    <div class="fw-bold fs-6">{{ getPaymentMethodInfo(payment.method).label }}</div>
+                    <small class="text-muted" *ngIf="payment.reference">
+                      Ref: {{ payment.reference }}
+                    </small>
+                  </div>
+                </div>
+                <div class="d-flex align-items-center">
+                  <span class="fw-bold fs-4 me-3">{{ payment.amount | currency:'TRY':'symbol' }}</span>
+                  <button class="btn btn-outline-danger btn-lg" 
+                          (click)="removeSplitPayment(i)">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-lg" (click)="closeSplitPaymentModal()">İptal</button>
+          <button type="button" class="btn btn-success btn-lg" 
+                  (click)="processSplitPayment()"
+                  [disabled]="remainingAmount > 0">
+            Ödemeyi Tamamla
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sale Completed -->
+  <div *ngIf="saleCompleted" class="position-fixed top-50 start-50 translate-middle">
+    <div class="alert alert-success text-center p-5">
+      <i class="fas fa-check-circle fa-5x mb-3"></i>
+      <h3 class="mb-3">Satış Tamamlandı!</h3>
+      <p class="fs-5">Yeni satışa hazırlanıyor...</p>
+      <div class="spinner-border text-primary mt-2" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  </div>
+</div>

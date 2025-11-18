@@ -1,0 +1,345 @@
+.market-pos {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  overflow: hidden;
+}
+
+/* Header Styles */
+.pos-header {
+  background: linear-gradient(135deg, #2c3e50, #3498db) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  backdrop-filter: blur(10px);
+  flex-shrink: 0;
+}
+
+.cashier-info {
+  background: rgba(255,255,255,0.15);
+  padding: 10px 20px;
+  border-radius: 25px;
+  display: inline-block;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* Search Results */
+.search-results {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.search-result-item {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-bottom: 1px solid #f8f9fa;
+}
+
+.search-result-item:hover {
+  background: linear-gradient(135deg, #f8f9ff, #e3f2fd);
+  transform: translateX(5px);
+  border-left: 3px solid #0d6efd;
+}
+
+/* Categories */
+.categories-scroll {
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.categories-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.categories-scroll::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.categories-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #0d6efd, #6f42c1);
+  border-radius: 10px;
+}
+
+.category-btn {
+  border-radius: 25px;
+  padding: 12px 20px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  border: 2px solid #dee2e6;
+  font-weight: 600;
+}
+
+.category-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
+}
+
+.category-btn.active {
+  background: linear-gradient(135deg, #0d6efd, #6f42c1);
+  color: white;
+  border-color: #0d6efd;
+  box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+}
+
+/* Product Cards */
+.products-grid {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.product-card {
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid transparent;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.product-card:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  border-color: #0d6efd;
+}
+
+.product-card.out-of-stock {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.product-card.out-of-stock:hover {
+  transform: none;
+  border-color: transparent;
+}
+
+.out-of-stock-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.low-stock-indicator {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+
+.product-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  font-size: 32px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.product-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.8em;
+  line-height: 1.2;
+}
+
+/* Cart Panel */
+.cart-panel {
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+  border-radius: 15px;
+  border: none;
+}
+
+.cart-panel .card-header {
+  border-radius: 15px 15px 0 0 !important;
+  background: linear-gradient(135deg, #28a745, #20c997) !important;
+}
+
+/* Cart Scroll Container */
+.cart-items-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cart-items-scroll {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 400px;
+  min-height: 200px;
+}
+
+.cart-item {
+  transition: all 0.3s ease;
+  border-bottom: 1px solid #f8f9fa;
+}
+
+.cart-item:hover {
+  background: linear-gradient(135deg, #f8f9ff, #e8f5e8);
+  border-left: 4px solid #28a745;
+}
+
+.quantity-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 100px;
+}
+
+.quantity-controls .btn-group {
+  margin-bottom: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Payment Methods */
+.payment-method-btn {
+  height: 200px;
+  border: 2px solid #e9ecef;
+  border-radius: 15px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: white;
+}
+
+.payment-method-btn:hover {
+  border-color: #0d6efd;
+  background: linear-gradient(135deg, #f8f9ff, #e3f2fd);
+  transform: translateY(-5px) scale(1.05);
+  box-shadow: 0 8px 25px rgba(13, 110, 253, 0.2);
+}
+
+/* Modal Styles */
+.modal-content {
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  overflow: hidden;
+}
+
+.modal-header {
+  border-bottom: none;
+}
+
+/* Split Payment Modal Styles */
+.remaining-amount {
+  transition: all 0.4s ease;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.payment-item {
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #f8f9ff, #e3f2fd);
+}
+
+.payment-item:hover {
+  transform: translateX(5px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.add-payment-form {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #0d6efd, #6f42c1);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #0b5ed7, #5a3790);
+}
+
+/* Animation for sale completion */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.sale-completed {
+  animation: pulse 2s infinite;
+}
+
+/* Loading state for buttons */
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none !important;
+}
+
+/* Text selection */
+.product-card, .cart-item, .search-result-item {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Focus styles for accessibility */
+.btn:focus, .form-control:focus, .form-select:focus {
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+  border-color: #86b7fe;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .market-pos {
+    font-size: 0.9rem;
+  }
+  
+  .pos-header {
+    padding: 1rem !important;
+  }
+  
+  .product-icon {
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+  }
+  
+  .payment-method-btn {
+    height: 120px;
+  }
+  
+  .cart-items-scroll {
+    max-height: 300px;
+  }
+}
+
+/* Gradient backgrounds */
+.bg-success {
+  background: linear-gradient(135deg, #28a745, #20c997) !important;
+}
+
+.bg-warning {
+  background: linear-gradient(135deg, #ffc107, #fd7e14) !important;
+}
+
+.bg-primary {
+  background: linear-gradient(135deg, #0d6efd, #6f42c1) !important;
+}
+
+/* Customer info card */
+.customer-info {
+  border-left: 4px solid #0d6efd;
+  background: linear-gradient(135deg, #f8f9ff, #e3f2fd) !important;
+}

@@ -1,59 +1,78 @@
-# MarketKasaSistemi
+Market Kasa Sistemi 🏪
+Modern ve kullanıcı dostu bir market kasa sistemi uygulaması. Angular 20.2.0 ile geliştirilmiş, Bootstrap 5 ile tasarlanmıştır.
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.2.0.
+🚀 Özellikler
+🛒 Satış İşlemleri
+Barkod okuma - Hızlı ürün ekleme
 
-## Development server
+Ürün arama - İsim veya marka ile arama
 
-To start a local development server, run:
+Kategori filtreleme - Kolay ürün bulma
 
-```bash
+Sepet yönetimi - Miktar artırma/azaltma
+
+Stok takibi - Gerçek zamanlı stok kontrolü
+
+💰 Ödeme Sistemleri
+Çoklu ödeme yöntemleri:
+
+💰 Nakit
+
+💳 Kredi Kartı
+
+📱 Dijital Cüzdan
+
+🍽️ Yemek Kartı
+
+⭐ Puan
+
+📄 Senet
+
+📑 Çek
+
+🏦 Havale
+
+Parçalı ödeme - Birden fazla ödeme yöntemi ile ödeme
+
+İndirim uygulama - Yüzde veya sabit tutar indirimi
+
+👥 Müşteri Yönetimi
+Müşteri kaydı - İsim, telefon, e-posta
+
+Puan sistemi - Sadakat puanları
+
+Müşteri geçmişi - Önceki alışverişler
+
+📊 Raporlama
+Satış geçmişi - Tüm işlemlerin kaydı
+
+Stok uyarıları - Düşük stok bildirimleri
+
+Günlük raporlar - Gün sonu özeti
+
+🛠️ Kurulum
+Gereksinimler
+Node.js 18+
+
+Angular CLI 20.2.0+
+
+npm veya yarn
+
+Adım Adım Kurulum
+Projeyi indirin:
+
+bash
+git clone <repository-url>
+cd MarketKasaSistemi
+Bağımlılıkları yükleyin:
+
+bash
+npm install
+Geliştirme sunucusunu başlatın:
+
+bash
 ng serve
-```
+Tarayıcıda açın:
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+text
+http://localhost:4200

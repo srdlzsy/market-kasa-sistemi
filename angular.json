@@ -5,7 +5,21 @@
   "projects": {
     "market-kasa-sistemi": {
       "projectType": "application",
-      "schematics": {},
+        "schematics": {
+        "@schematics/angular:component": {
+          "style": "css",
+          "flat": false,
+          "type": "component",
+          "standalone": true
+        },
+        "@schematics/angular:directive": { "type": "directive" },
+        "@schematics/angular:service": { "type": "service" },
+        "@schematics/angular:guard": {},
+        "@schematics/angular:interceptor": {},
+        "@schematics/angular:module": {},
+        "@schematics/angular:pipe": {},
+        "@schematics/angular:resolver": {}
+      },
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
@@ -22,7 +36,9 @@
               }
             ],
             "styles": [
-              "src/styles.css"
+                    "node_modules/bootstrap/dist/css/bootstrap.min.css",
+                "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+               "src/styles.css"
             ]
           },
           "configurations": {
@@ -75,7 +91,9 @@
               }
             ],
             "styles": [
-              "src/styles.css"
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+                "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+               "src/styles.css"
             ]
           }
         }
