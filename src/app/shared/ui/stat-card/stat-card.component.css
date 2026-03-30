@@ -1,0 +1,63 @@
+.stat-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.7rem;
+  padding: 0.8rem;
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+  min-height: 100%;
+}
+
+.stat-card__icon {
+  width: 2.35rem;
+  height: 2.35rem;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  font-size: 0.95rem;
+}
+
+.stat-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.stat-card__label {
+  color: #52607a;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.stat-card__value {
+  color: #0f172a;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.stat-card__hint {
+  color: #667085;
+  font-size: 0.72rem;
+}
+
+.stat-card[data-tone='sky'] .stat-card__icon {
+  background: #dff2ff;
+  color: #0369a1;
+}
+
+.stat-card[data-tone='mint'] .stat-card__icon {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.stat-card[data-tone='amber'] .stat-card__icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.stat-card[data-tone='rose'] .stat-card__icon {
+  background: #ffe4e6;
+  color: #be123c;
+}

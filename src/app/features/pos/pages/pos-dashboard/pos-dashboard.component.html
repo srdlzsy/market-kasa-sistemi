@@ -1,0 +1,488 @@
+<section class="pos-shell">
+  <div class="pos-viewport">
+    <div class="pos-frame">
+      <div class="pos-shell__bg"></div>
+
+      <header class="hero-card">
+        <div class="hero-card__content">
+          <div>
+            <span class="eyebrow">Akilli satis ekrani</span>
+            <h1>{{ title }}</h1>
+            <p>Kasiyer akisina hiz katan, stok farkindaligini artiran ve buyumeye hazir modern market POS ekrani.</p>
+          </div>
+
+          <div class="hero-card__meta">
+            <div class="meta-pill">
+              <i class="bi bi-person-badge-fill"></i>
+              <span>{{ cashierName }}</span>
+            </div>
+            <div class="meta-pill">
+              <i class="bi bi-clock-history"></i>
+              <span>{{ currentTime() | date: 'dd MMMM y, HH:mm:ss':'':'tr' }}</span>
+            </div>
+            <button class="ghost-button" type="button" (click)="openCustomerModal()">
+              <i class="bi bi-person-plus-fill"></i>
+              <span>{{ customer().name || 'Musteri ekle' }}</span>
+            </button>
+            <button class="danger-button" type="button" (click)="clearCart()">
+              <i class="bi bi-trash3-fill"></i>
+              <span>Sepeti temizle</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <app-stat-card
+          *ngFor="let stat of dashboardStats(); trackBy: trackByPaymentIndex"
+          [label]="stat.label"
+          [value]="stat.value"
+          [hint]="stat.hint"
+          [icon]="stat.icon"
+          [tone]="stat.tone">
+        </app-stat-card>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="catalog-column">
+          <article class="panel-card panel-card--search">
+            <div class="panel-card__header">
+              <div>
+                <span class="panel-card__eyebrow">Hizli giris</span>
+                <h2>Urun cagirma</h2>
+              </div>
+              <span class="pill pill--soft">{{ filteredProducts().length }} urun gorunur</span>
+            </div>
+
+            <div class="search-grid">
+              <label class="input-card">
+                <span>Barkod</span>
+                <div class="input-wrap">
+                  <i class="bi bi-upc-scan"></i>
+                  <input
+                    type="text"
+                    placeholder="Barkodu okut veya yaz"
+                    [ngModel]="barcodeInput()"
+                    (ngModelChange)="updateBarcodeInput($event)"
+                    (keyup.enter)="onBarcodeScan()" />
+                </div>
+              </label>
+
+              <label class="input-card">
+                <span>Arama</span>
+                <div class="input-wrap">
+                  <i class="bi bi-search"></i>
+                  <input
+                    type="text"
+                    placeholder="Urun adi veya marka ara"
+                    [ngModel]="searchTerm()"
+                    (ngModelChange)="updateSearchTerm($event)" />
+                </div>
+              </label>
+
+              <button class="primary-button" type="button" (click)="onBarcodeScan()">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Sepete ekle</span>
+              </button>
+            </div>
+
+            <div class="result-list" *ngIf="searchResults().length">
+              <button
+                *ngFor="let product of searchResults(); trackBy: trackByProductId"
+                class="result-item"
+                type="button"
+                (click)="addProductToCart(product)">
+                <div>
+                  <strong>{{ product.name }}</strong>
+                  <span>{{ product.brand }} · Stok {{ product.stock }} {{ product.unit || 'adet' }}</span>
+                </div>
+                <span>{{ product.price | currency: 'TRY':'symbol':'1.2-2':'tr' }}</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-card__header">
+              <div>
+                <span class="panel-card__eyebrow">Katalog</span>
+                <h2>Kategoriler</h2>
+              </div>
+            </div>
+
+            <div class="category-row">
+              <button
+                *ngFor="let category of categories(); trackBy: trackByPaymentIndex"
+                class="category-chip"
+                type="button"
+                [class.is-active]="activeCategory() === category"
+                (click)="activeCategory.set(category)">
+                <i class="bi" [ngClass]="getCategoryIcon(category)"></i>
+                <span>{{ getCategoryLabel(category) }}</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-card__header">
+              <div>
+                <span class="panel-card__eyebrow">Urun panosu</span>
+                <h2>{{ getCategoryLabel(activeCategory()) }}</h2>
+              </div>
+              <span class="pill">{{ cartItems().length }} kalem sepette</span>
+            </div>
+
+            <div class="product-grid">
+              <button
+                *ngFor="let product of filteredProducts(); trackBy: trackByProductId"
+                class="product-card"
+                type="button"
+                [class.is-disabled]="product.stock <= 0"
+                (click)="addProductToCart(product)">
+                <div class="product-card__media">
+                  <img
+                    [src]="product.image"
+                    [alt]="product.name"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer" />
+                </div>
+                <div class="product-card__top">
+                  <span class="stock-badge" [class.stock-badge--low]="product.stock <= product.minStockLevel">
+                    {{ product.stock <= 0 ? 'Tukendi' : product.stock + ' stok' }}
+                  </span>
+                </div>
+                <strong>{{ product.name }}</strong>
+                <span>{{ product.brand || 'Genel Marka' }} · {{ product.unit || 'adet' }}</span>
+                <div class="product-card__bottom">
+                  <span>{{ product.price | currency: 'TRY':'symbol':'1.2-2':'tr' }}</span>
+                  <small>KDV %{{ product.taxRate }}</small>
+                </div>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <aside class="sidebar-column">
+          <article class="panel-card">
+            <div class="panel-card__header">
+              <div>
+                <span class="panel-card__eyebrow">Aktif fis</span>
+                <h2>Sepet ozeti</h2>
+              </div>
+              <span class="pill pill--soft">{{ summary().itemCount }} adet</span>
+            </div>
+
+            <div class="customer-box" *ngIf="customer().name">
+              <div>
+                <strong>{{ customer().name }}</strong>
+                <span>{{ customer().phone || 'Telefon eklenmedi' }} · {{ customer().points }} puan</span>
+              </div>
+              <button class="icon-button" type="button" (click)="openCustomerModal()">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            </div>
+
+            <div class="empty-state" *ngIf="!cartItems().length">
+              <i class="bi bi-basket3"></i>
+              <p>Sepet su an bos. Barkod okutabilir veya urun kartina tiklayabilirsin.</p>
+            </div>
+
+            <div class="cart-list" *ngIf="cartItems().length">
+              <article *ngFor="let item of cartItems(); trackBy: trackByCartItem" class="cart-item">
+                <div class="cart-item__head">
+                  <div>
+                    <strong>{{ item.product.name }}</strong>
+                    <span>{{ item.product.brand }} · {{ item.product.price | currency: 'TRY':'symbol':'1.2-2':'tr' }}</span>
+                  </div>
+                  <button class="icon-button icon-button--danger" type="button" (click)="removeFromCart(item.product.id)">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+                <div class="cart-item__foot">
+                  <div class="qty-control">
+                    <button type="button" (click)="decreaseQuantity(item)">
+                      <i class="bi bi-dash-lg"></i>
+                    </button>
+                    <span>{{ item.quantity }}</span>
+                    <button type="button" (click)="increaseQuantity(item)">
+                      <i class="bi bi-plus-lg"></i>
+                    </button>
+                  </div>
+                  <div class="cart-item__price">
+                    <strong>{{ item.total | currency: 'TRY':'symbol':'1.2-2':'tr' }}</strong>
+                    <small *ngIf="item.discount">Indirim -{{ item.discount | currency: 'TRY':'symbol':'1.2-2':'tr' }}</small>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="summary-box" *ngIf="cartItems().length">
+              <div><span>Ara toplam</span><strong>{{ summary().total | currency: 'TRY':'symbol':'1.2-2':'tr' }}</strong></div>
+              <div><span>KDV</span><strong>{{ summary().tax | currency: 'TRY':'symbol':'1.2-2':'tr' }}</strong></div>
+              <div *ngIf="summary().discount > 0">
+                <span>Indirim</span>
+                <strong class="text-success">-{{ summary().discount | currency: 'TRY':'symbol':'1.2-2':'tr' }}</strong>
+              </div>
+              <div class="summary-box__total">
+                <span>Genel toplam</span>
+                <strong>{{ summary().grandTotal | currency: 'TRY':'symbol':'1.2-2':'tr' }}</strong>
+              </div>
+            </div>
+
+            <div class="action-stack" *ngIf="cartItems().length">
+              <button class="warning-button" type="button" (click)="openDiscountModal()">
+                <i class="bi bi-percent"></i>
+                <span>{{ summary().discount > 0 ? 'Indirimi guncelle' : 'Indirim uygula' }}</span>
+              </button>
+              <button
+                *ngIf="summary().discount > 0"
+                class="ghost-button ghost-button--small"
+                type="button"
+                (click)="removeDiscount()">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span>Indirimi kaldir</span>
+              </button>
+              <div class="action-row">
+                <button class="primary-button primary-button--wide" type="button" (click)="openPaymentModal()">
+                  <i class="bi bi-credit-card-2-front-fill"></i>
+                  <span>Odemeye gec</span>
+                </button>
+                <button class="secondary-button" type="button" (click)="openSplitPaymentModal()">
+                  <i class="bi bi-columns-gap"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="insight-mini-grid" *ngIf="cartItems().length; else idleState">
+              <div class="mini-insight">
+                <span class="panel-card__eyebrow">Operasyon</span>
+                <strong>Stok alarmi</strong>
+                <small>{{ stockAlerts().length }} kritik urun</small>
+              </div>
+              <div class="mini-insight">
+                <span class="panel-card__eyebrow">Son islem</span>
+                <strong *ngIf="recentSales().length; else noRecentSale">
+                  {{ recentSales()[0].grandTotal | currency: 'TRY':'symbol':'1.2-2':'tr' }}
+                </strong>
+                <ng-template #noRecentSale><strong>Kayit yok</strong></ng-template>
+                <small *ngIf="recentSales().length">
+                  {{ recentSales()[0].date | date: 'HH:mm':'':'tr' }} · #{{ recentSales()[0].id }}
+                </small>
+              </div>
+            </div>
+            <ng-template #idleState>
+              <div class="mini-insight mini-insight--empty">
+                <span class="panel-card__eyebrow">Hazir durum</span>
+                <strong>Yeni satis icin bekleniyor</strong>
+                <small>Urun eklediginde ozet ve operasyon kartlari burada gorunecek.</small>
+              </div>
+            </ng-template>
+          </article>
+        </aside>
+      </section>
+    </div>
+  </div>
+
+  <div
+    class="modal-backdrop"
+    *ngIf="showCustomerModal() || showDiscountModal() || showPaymentModal() || showSplitPaymentModal()"
+    (click)="closeAllModals()">
+  </div>
+
+  <section class="modal-card" *ngIf="showCustomerModal()">
+    <div class="modal-card__header">
+      <div>
+        <span class="panel-card__eyebrow">Musteri</span>
+        <h3>Musteri bilgileri</h3>
+      </div>
+      <button class="icon-button" type="button" (click)="closeAllModals()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="form-grid">
+      <label class="input-card">
+        <span>Ad soyad</span>
+        <div class="input-wrap">
+          <i class="bi bi-person-fill"></i>
+          <input type="text" [ngModel]="customer().name" (ngModelChange)="updateCustomerField('name', $event)" />
+        </div>
+      </label>
+      <label class="input-card">
+        <span>Telefon</span>
+        <div class="input-wrap">
+          <i class="bi bi-telephone-fill"></i>
+          <input type="tel" [ngModel]="customer().phone" (ngModelChange)="updateCustomerField('phone', $event)" />
+        </div>
+      </label>
+      <label class="input-card">
+        <span>E-posta</span>
+        <div class="input-wrap">
+          <i class="bi bi-envelope-fill"></i>
+          <input type="email" [ngModel]="customer().email" (ngModelChange)="updateCustomerField('email', $event)" />
+        </div>
+      </label>
+      <label class="input-card">
+        <span>Puan</span>
+        <div class="input-wrap">
+          <i class="bi bi-stars"></i>
+          <input type="number" [ngModel]="customer().points" (ngModelChange)="updateCustomerField('points', +$event)" />
+        </div>
+      </label>
+    </div>
+    <div class="modal-card__actions">
+      <button class="ghost-button" type="button" (click)="closeAllModals()">Vazgec</button>
+      <button class="primary-button" type="button" (click)="saveCustomer()" [disabled]="!customer().name.trim()">Kaydet</button>
+    </div>
+  </section>
+
+  <section class="modal-card" *ngIf="showDiscountModal()">
+    <div class="modal-card__header">
+      <div>
+        <span class="panel-card__eyebrow">Indirim</span>
+        <h3>Kampanya veya kasiyer indirimi</h3>
+      </div>
+      <button class="icon-button" type="button" (click)="closeAllModals()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="form-grid">
+      <label class="input-card">
+        <span>Indirim tipi</span>
+        <div class="input-wrap">
+          <i class="bi bi-sliders"></i>
+          <select [ngModel]="discountType()" (ngModelChange)="discountType.set($event)">
+            <option value="percentage">Yuzde (%)</option>
+            <option value="fixed">Sabit tutar</option>
+          </select>
+        </div>
+      </label>
+      <label class="input-card">
+        <span>Indirim degeri</span>
+        <div class="input-wrap">
+          <i class="bi bi-percent"></i>
+          <input
+            type="number"
+            [ngModel]="discountValue()"
+            (ngModelChange)="setDiscountValue($event)"
+            [max]="discountType() === 'percentage' ? 100 : summary().grandTotal"
+            min="0"
+            step="0.01" />
+        </div>
+      </label>
+    </div>
+    <div class="preview-box">
+      <span>Yeni toplam</span>
+      <strong>{{ discountPreview() | currency: 'TRY':'symbol':'1.2-2':'tr' }}</strong>
+    </div>
+    <div class="modal-card__actions">
+      <button class="ghost-button" type="button" (click)="closeAllModals()">Vazgec</button>
+      <button class="primary-button" type="button" (click)="applyDiscount()" [disabled]="discountValue() <= 0">Uygula</button>
+    </div>
+  </section>
+
+  <section class="modal-card modal-card--wide" *ngIf="showPaymentModal()">
+    <div class="modal-card__header">
+      <div>
+        <span class="panel-card__eyebrow">Odeme</span>
+        <h3>Tahsilat yontemi sec</h3>
+      </div>
+      <button class="icon-button" type="button" (click)="closeAllModals()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="preview-box preview-box--large">
+      <span>Genel toplam</span>
+      <strong>{{ summary().grandTotal | currency: 'TRY':'symbol':'1.2-2':'tr' }}</strong>
+    </div>
+    <div class="payment-grid">
+      <button
+        *ngFor="let method of paymentMethods; trackBy: trackByPaymentIndex"
+        class="payment-card"
+        type="button"
+        (click)="processSinglePayment(method.value)">
+        <i class="bi" [ngClass]="method.icon"></i>
+        <strong>{{ method.label }}</strong>
+        <span>{{ method.description }}</span>
+      </button>
+    </div>
+    <div class="modal-card__actions">
+      <button class="secondary-button" type="button" (click)="openSplitPaymentModal()">
+        <i class="bi bi-columns-gap"></i>
+        <span>Parcali odeme</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="modal-card" *ngIf="showSplitPaymentModal()">
+    <div class="modal-card__header">
+      <div>
+        <span class="panel-card__eyebrow">Parcali tahsilat</span>
+        <h3>Kalan tutari dagit</h3>
+      </div>
+      <button class="icon-button" type="button" (click)="closeAllModals()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="preview-box">
+      <span>Kalan tutar</span>
+      <strong>{{ remainingAmount() | currency: 'TRY':'symbol':'1.2-2':'tr' }}</strong>
+    </div>
+    <div class="form-grid">
+      <label class="input-card">
+        <span>Yontem</span>
+        <div class="input-wrap">
+          <i class="bi bi-wallet2"></i>
+          <select [ngModel]="currentPaymentMethod()" (ngModelChange)="setCurrentPaymentMethod($event)">
+            <option *ngFor="let method of paymentMethods" [value]="method.value">{{ method.label }}</option>
+          </select>
+        </div>
+      </label>
+      <label class="input-card">
+        <span>Tutar</span>
+        <div class="input-wrap">
+          <i class="bi bi-cash"></i>
+          <input
+            type="number"
+            [ngModel]="currentPaymentAmount()"
+            (ngModelChange)="setCurrentPaymentAmount($event)"
+            min="0"
+            [max]="remainingAmount()"
+            step="0.01" />
+        </div>
+      </label>
+    </div>
+    <button
+      class="primary-button primary-button--wide"
+      type="button"
+      (click)="addSplitPayment()"
+      [disabled]="currentPaymentAmount() <= 0 || currentPaymentAmount() > remainingAmount()">
+      <i class="bi bi-plus-circle-fill"></i>
+      <span>Odeme kalemi ekle</span>
+    </button>
+    <div class="recent-list">
+      <div *ngFor="let payment of splitPayments(); let i = index; trackBy: trackByPaymentIndex" class="recent-row">
+        <div>
+          <strong>{{ getPaymentMethodInfo(payment.method).label }}</strong>
+          <span>{{ getPaymentMethodInfo(payment.method).description }}</span>
+        </div>
+        <div class="split-actions">
+          <strong>{{ payment.amount | currency: 'TRY':'symbol':'1.2-2':'tr' }}</strong>
+          <button class="icon-button icon-button--danger" type="button" (click)="removeSplitPayment(i)">
+            <i class="bi bi-trash3-fill"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-card__actions">
+      <button class="ghost-button" type="button" (click)="closeAllModals()">Vazgec</button>
+      <button class="primary-button" type="button" (click)="processSplitPayment()" [disabled]="remainingAmount() > 0">
+        Tahsilati tamamla
+      </button>
+    </div>
+  </section>
+
+  <div class="sale-toast" *ngIf="saleCompleted()">
+    <i class="bi bi-check-circle-fill"></i>
+    <div>
+      <strong>Satis tamamlandi</strong>
+      <span>Yeni islem icin ekran hazirlaniyor.</span>
+    </div>
+  </div>
+
+  <div class="toast-box" *ngIf="toastMessage()">
+    <i class="bi bi-info-circle-fill"></i>
+    <span>{{ toastMessage() }}</span>
+  </div>
+</section>

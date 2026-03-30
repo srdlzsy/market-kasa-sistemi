@@ -1,0 +1,10 @@
+<article class="stat-card" [attr.data-tone]="tone()">
+  <div class="stat-card__icon">
+    <i class="bi" [ngClass]="icon()"></i>
+  </div>
+  <div class="stat-card__body">
+    <span class="stat-card__label">{{ label() }}</span>
+    <strong class="stat-card__value">{{ value() }}</strong>
+    <small *ngIf="hint()" class="stat-card__hint">{{ hint() }}</small>
+  </div>
+</article>
